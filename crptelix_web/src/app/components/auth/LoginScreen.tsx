@@ -7,6 +7,12 @@ import { apiFetch } from '../../lib/apiClient';
 import { TurnstileWidget, TURNSTILE_ENABLED } from './TurnstileWidget';
 import { REOWN_ENABLED, useConfiguredWalletSignIn } from '../../lib/walletSignIn';
 
+/**
+ * Email sign-in is hidden for now (wallet only). All the email code stays in place:
+ * flip this to true to bring the email field, Continue button and "or" divider back.
+ */
+const EMAIL_LOGIN_ENABLED = false;
+
 type AuthStep = 'email' | 'password';
 type AuthMode = 'needs_activation' | 'needs_login';
 
@@ -198,6 +204,7 @@ function WalletContinueButton({
 
   return (
     <>
+      {EMAIL_LOGIN_ENABLED && (
       <Skel
         on={gated}
         mounted={skelMounted}
@@ -216,12 +223,13 @@ function WalletContinueButton({
           </div>
         </div>
       </Skel>
+      )}
       <Skel on={gated} mounted={skelMounted} delay={360}>
         <button
           type="button"
           onClick={requestWallet}
           disabled={isSubmitting}
-          className={`flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 text-[13px] font-semibold text-white transition-colors hover:border-yellow-500/50 hover:bg-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+          className={`flex h-14 w-full items-center justify-center gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950 text-sm font-semibold text-white transition-colors hover:border-yellow-500/50 hover:bg-zinc-900 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
         >
           <Wallet className="h-4 w-4 text-yellow-400" aria-hidden />
           Continue with wallet
@@ -563,7 +571,9 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
             >
               <p className="text-[13px] leading-5 text-zinc-400 text-balance">
                 {step === 'email'
-                  ? 'Enter your invited email to continue.'
+                  ? EMAIL_LOGIN_ENABLED
+                    ? 'Enter your invited email to continue.'
+                    : 'Connect your wallet to continue.'
                   : isActivate
                     ? 'Create your password to finish setup.'
                     : 'Enter your password to sign in.'}
@@ -582,6 +592,7 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             >
+              {EMAIL_LOGIN_ENABLED && (
               <div>
                 <Skel
                   on={gated}
@@ -614,10 +625,12 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
                   </div>
                 </Skel>
               </div>
+              )}
 
               {error && <FormError message={error} />}
 
               <div>
+              {EMAIL_LOGIN_ENABLED && (
               <Skel on={gated} mounted={skelMounted} delay={240}>
               <motion.button
                 type="submit"
@@ -638,6 +651,7 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
                 )}
               </motion.button>
               </Skel>
+              )}
 
               {/* Sits in the flow between Continue and the wallet button, then folds away once verified. */}
               {gateConfigured && (
